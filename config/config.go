@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io/ioutil"
 
+	"github.com/xeipuuv/gojsonschema"
 	"gopkg.in/yaml.v2"
 )
 
@@ -32,13 +33,14 @@ type ToolConfig struct {
 	Template    string                 `yaml:"template"`
 	QueryParams map[string]string      `yaml:"query_params,omitempty"`
 	Parameters  map[string]ParamConfig `yaml:"parameters"`
+	JSONSchema  string                 `yaml:"schema"`
 }
 
 // ParamConfig represents a parameter configuration
 type ParamConfig struct {
 	Type        string      `yaml:"type"`
 	Description string      `yaml:"description"`
-	Required    bool        `yaml:"required"`
+	IsRequired  bool        `yaml:"is_is_required"`
 	Default     interface{} `yaml:"default,omitempty"`
 	Enum        []string    `yaml:"enum,omitempty"`
 }
@@ -76,6 +78,12 @@ func LoadConfig(filePath string) (*Config, error) {
 		}
 		if tool.Timeout <= 0 {
 			cfg.Tools[i].Timeout = 30 // Default timeout of 30 seconds
+		}
+
+		if tool.JSONSchema != "" {
+			loader := gojsonschema.NewStringLoader(tool.JSONSchema)
+			schema, _ := gojsonschema.NewSchema(loader)
+			fmt.Println(schema)
 		}
 	}
 

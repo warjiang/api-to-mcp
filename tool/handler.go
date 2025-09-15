@@ -100,6 +100,9 @@ func (h *APIToolHandler) CallTool(ctx context.Context, req *protocol.CallToolReq
 
 // generateSchema generates a JSON schema for a tool
 func (h *APIToolHandler) generateSchema(tool config.ToolConfig) json.RawMessage {
+	if tool.JSONSchema != "" {
+		return json.RawMessage(tool.JSONSchema)
+	}
 	schema := struct {
 		Type       string                 `json:"type"`
 		Properties map[string]interface{} `json:"properties"`
@@ -126,7 +129,7 @@ func (h *APIToolHandler) generateSchema(tool config.ToolConfig) json.RawMessage 
 
 		schema.Properties[name] = propSchema
 
-		if param.Required {
+		if param.IsRequired {
 			schema.Required = append(schema.Required, name)
 		}
 	}
